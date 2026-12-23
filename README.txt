@@ -25,6 +25,21 @@ DEMO / FULL
 - FULL (private, github.com/aarpotech1/stanley-do-right):
   the panel, this sheet, and the complete Stan tree.
 
+HIS OWN CONTROLS
+Stanley has a CTRL+ALT+DEL of his own: a task manager in the panel
+listing his current tasks — the reply he is typing, questions
+answered this session, things learned this session, web destinations
+visited this session — each with an END TASK control. The reset runs
+in Rick's order: END TASK(S) → CHECK → RESTORE ORIGINAL STATE.
+After the check, the drive is put back to the original state, and
+his monitor says so plainly.
+
+INTAKE RULE
+Every install, non-install of a program gets scanned — full
+diagnostic — every program as it's brought into the AI. Any program
+brought in, installed or merely loaded, gets a full diagnostic scan
+on entry. Nothing comes in unchecked.
+
 PRICE POSTURE
 Stanley is NOT FOR SALE — not the demo, not the full build, not at
 any price. Demos are public under Captain Rick's license so people

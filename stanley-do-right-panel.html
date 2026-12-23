@@ -115,6 +115,34 @@
     padding: 11px 18px; cursor: pointer;
   }
   #ask:active { transform: translateY(1px); }
+  /* CTRL+ALT+DEL / Task Manager */
+  #cad {
+    margin-top: 10px; width: 100%;
+    font-family: inherit; font-size: .95rem; letter-spacing: .1em;
+    background: linear-gradient(#4a2f2f, #2e1d1d); color: #ffd9d9;
+    border: 1px solid #8a4a4a; border-radius: 8px;
+    padding: 12px; cursor: pointer;
+  }
+  #cad:active { transform: translateY(1px); }
+  #taskman { margin-top: 10px; border: 1px solid #3d434c; border-radius: 10px; background: #0d0f12; padding: 12px; }
+  .trow { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid #23262c; font-size: .85rem; }
+  .trow span { flex: 1; }
+  .endbtn {
+    font-family: inherit; font-size: .75rem; letter-spacing: .05em;
+    background: #3a2323; color: #ffb3b3; border: 1px solid #7a4040;
+    border-radius: 6px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+  }
+  .endbtn:disabled { opacity: .35; cursor: default; }
+  .tmflow { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tmflow-title { width: 100%; font-size: .72rem; letter-spacing: .22em; color: #8fa48a; }
+  .tmbtn {
+    flex: 1; min-width: 150px; font-family: inherit; font-size: .82rem;
+    background: linear-gradient(#33373f, #22252b); color: #e6f2df;
+    border: 1px solid #454b55; border-radius: 8px; padding: 10px 8px; cursor: pointer;
+  }
+  .tmbtn:disabled { opacity: .35; cursor: default; }
+  #tmstatus { width: 100%; margin-top: 8px; font-size: .8rem; color: #9dff8f; }
+  .intake { margin-top: 12px; border-top: 1px solid #23262c; padding-top: 10px; font-size: .8rem; color: #a9bfa2; line-height: 1.5; }
   footer { margin-top: 18px; text-align: center; font-size: .74rem; letter-spacing: .3em; color: #77816f; }
 </style>
 </head>
@@ -139,6 +167,20 @@
 
     <div class="seclabel">STANLEY'S KEYBOARD</div>
     <div id="keyboard" aria-hidden="true"></div>
+
+    <div class="seclabel">STANLEY'S TASK MANAGER</div>
+    <button id="cad">CTRL + ALT + DEL — OPEN TASK MANAGER</button>
+    <div id="taskman" style="display:none">
+      <div id="tasklist"></div>
+      <div class="tmflow">
+        <div class="tmflow-title">RESET — END TASK(S) → CHECK → RESTORE ORIGINAL STATE</div>
+        <button class="tmbtn" id="stepEnd">1 · END ALL TASKS</button>
+        <button class="tmbtn" id="stepCheck" disabled>2 · CHECK</button>
+        <button class="tmbtn" id="stepRestore" disabled>3 · RESTORE ORIGINAL STATE</button>
+        <div id="tmstatus">Session state only — nothing here leaves this page.</div>
+      </div>
+      <div class="intake">INTAKE RULE: Every program brought into the AI — installed or not — gets a full diagnostic scan on entry. Nothing comes in unchecked.</div>
+    </div>
 
     <div class="seclabel">WHERE STANLEY'S KEYBOARD CAN TAKE HIM</div>
     <div class="webrow">
@@ -196,12 +238,23 @@
   var screen = document.getElementById("screen");
   var typing = false;
   var queue = [];
+  var typeGen = 0;          // bumped by the task manager to stop typing mid-stream
+  var currentReply = null;  // the reply Stanley is typing right now
+
+  // ---------- Session state (what the task manager controls) ----------
+  var answeredList = [];    // questions answered this session
+  var learnedItems = [];    // things learned this session
+  var visitedList = [];     // web destinations visited this session
 
   function typeOut(text, done) {
     if (typing) { queue.push([text, done]); return; }
     typing = true;
+    currentReply = text;
+    renderTasks();
+    var gen = typeGen;
     var i = 0;
     (function step() {
+      if (gen !== typeGen) return; // task ended from the task manager
       if (i < text.length) {
         var ch = text.charAt(i);
         screen.textContent += ch;
@@ -211,10 +264,19 @@
         setTimeout(step, delay);
       } else {
         typing = false;
+        currentReply = null;
+        renderTasks();
         if (done) done();
         if (queue.length) { var next = queue.shift(); typeOut(next[0], next[1]); }
       }
     })();
+  }
+
+  function stopTyping() {
+    typeGen++;
+    typing = false;
+    queue = [];
+    currentReply = null;
   }
 
   function stanleySays(text) {
@@ -231,6 +293,8 @@
     var nameMatch = raw.match(/my name is ([a-zA-Z][a-zA-Z' -]{0,28})/i);
     if (nameMatch) {
       visitorName = nameMatch[1].trim().replace(/\s+/g, " ");
+      learnedItems.push("your name — " + visitorName);
+      renderTasks();
       var learned = document.getElementById("learned");
       learned.style.display = "block";
       learned.textContent = "LEARNED THIS SESSION: your name — " + visitorName + ". (He keeps it for this visit only; this demo panel stores nothing.)";
@@ -289,6 +353,8 @@
     input.value = "";
     if (screen.textContent.length) screen.textContent += "\n\n";
     screen.textContent += "YOU: " + raw;
+    answeredList.push(raw);
+    renderTasks();
     stanleySays(answer(raw));
   }
   document.getElementById("ask").addEventListener("click", ask);
@@ -303,6 +369,8 @@
   Array.prototype.forEach.call(document.querySelectorAll(".webbtn"), function (btn) {
     btn.addEventListener("click", function () {
       var d = DESTS[btn.getAttribute("data-dest")];
+      visitedList.push(d.label);
+      renderTasks();
       if (screen.textContent.length) screen.textContent += "\n\n";
       typeOut("STANLEY: My keyboard can take me here — " + d.label + ":\n" + d.url + "\n(Tap the address to go there yourself.)", function () {
         var a = document.createElement("a");
@@ -312,6 +380,113 @@
         screen.appendChild(a);
       });
     });
+  });
+
+  // ---------- CTRL + ALT + DEL — Stanley's Task Manager ----------
+  // Stanley controls his own tasks: see them, end them, reset.
+  // Reset doctrine, in order: END TASK(S) -> CHECK -> RESTORE ORIGINAL STATE.
+  // After the check, the drive is put back to the original state.
+  var stepEnd = document.getElementById("stepEnd");
+  var stepCheck = document.getElementById("stepCheck");
+  var stepRestore = document.getElementById("stepRestore");
+  var tmstatus = document.getElementById("tmstatus");
+
+  function tmStatus(msg) { tmstatus.textContent = msg; }
+
+  function clearLearned() {
+    learnedItems = [];
+    visitorName = null;
+    var learned = document.getElementById("learned");
+    learned.style.display = "none";
+    learned.textContent = "";
+  }
+
+  function renderTasks() {
+    var list = document.getElementById("tasklist");
+    if (!list) return;
+    list.innerHTML = "";
+    function row(label, onEnd) {
+      var r = document.createElement("div");
+      r.className = "trow";
+      var s = document.createElement("span");
+      s.textContent = label;
+      var b = document.createElement("button");
+      b.className = "endbtn";
+      b.textContent = "END TASK";
+      if (onEnd) b.addEventListener("click", onEnd); else b.disabled = true;
+      r.appendChild(s);
+      r.appendChild(b);
+      list.appendChild(r);
+    }
+    row(
+      currentReply ? "Typing a reply: \"" + currentReply.slice(0, 56) + "…\"" : "Typing a reply: none — Stanley is ready.",
+      currentReply ? function () { stopTyping(); tmStatus("Reply task ended mid-stream. Stanley stopped typing."); renderTasks(); } : null
+    );
+    row(
+      "Questions answered this session: " + answeredList.length +
+        (answeredList.length ? " (last: \"" + answeredList[answeredList.length - 1].slice(0, 40) + "\")" : ""),
+      answeredList.length ? function () { answeredList = []; tmStatus("Answered-questions task ended. Count cleared."); renderTasks(); } : null
+    );
+    row(
+      "Learned this session: " + (learnedItems.length ? learnedItems.join("; ") : "nothing yet"),
+      learnedItems.length ? function () { clearLearned(); tmStatus("Learned items ended and cleared."); renderTasks(); } : null
+    );
+    row(
+      "Web destinations visited this session: " + (visitedList.length ? visitedList.join("; ") : "none"),
+      visitedList.length ? function () { visitedList = []; tmStatus("Visited-destinations task ended. List cleared."); renderTasks(); } : null
+    );
+  }
+
+  document.getElementById("cad").addEventListener("click", function () {
+    var tm = document.getElementById("taskman");
+    var opening = tm.style.display === "none";
+    tm.style.display = opening ? "block" : "none";
+    if (opening) renderTasks();
+  });
+
+  function resetFlowButtons() {
+    stepEnd.disabled = false;
+    stepCheck.disabled = true;
+    stepRestore.disabled = true;
+  }
+
+  stepEnd.addEventListener("click", function () {
+    stopTyping();
+    answeredList = [];
+    clearLearned();
+    visitedList = [];
+    renderTasks();
+    stepEnd.disabled = true;
+    stepCheck.disabled = false;
+    tmStatus("Step 1 done — all tasks ended. Next: CHECK.");
+  });
+
+  stepCheck.addEventListener("click", function () {
+    stepCheck.disabled = true;
+    tmStatus("Checking Stanley's session state…");
+    setTimeout(function () {
+      var clean = !typing && !currentReply && !answeredList.length && !learnedItems.length && !visitedList.length;
+      if (clean) {
+        tmStatus("Check complete: session state clean — nothing left running, nothing unchecked. Next: RESTORE ORIGINAL STATE.");
+        stepRestore.disabled = false;
+      } else {
+        tmStatus("Check found tasks still on the board — end them first, then check again.");
+        stepEnd.disabled = false;
+      }
+      renderTasks();
+    }, 900);
+  });
+
+  stepRestore.addEventListener("click", function () {
+    stopTyping();
+    answeredList = [];
+    clearLearned();
+    visitedList = [];
+    screen.textContent = "";
+    renderTasks();
+    resetFlowButtons();
+    tmStatus("Restored. Session is back to the original state, as loaded.");
+    typeOut("STANLEY: I have been checked and restored to my original state. Every session task is ended, everything I learned this session is cleared, and my monitor is ready.");
   });
 
   // ---------- Boot ----------
