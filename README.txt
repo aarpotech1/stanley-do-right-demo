@@ -17,6 +17,29 @@ THE PACKAGE
   ("my name is ...") and he learns it for the session, on the spot.
   His keyboard can also take him to the web: the GitHub demo,
   the AARPOTECH eBay store, and GoFundMe.
+- His keyboard is COMPLETE — every key a real keyboard has: the
+  number row with all its symbols, full QWERTY letter rows, every
+  punctuation key, Tab, Caps Lock, Backspace, Enter, Shift (both
+  sides), Ctrl, Alt, and the space bar. Every character he types
+  lights its own key — capitals and shifted symbols light Shift
+  along with the key, spaces light the space bar, and new lines
+  light Enter.
+
+EDUCATION
+Education: Kindergarten through 12th grade — friends and recess included.
+The whole of it: letters, numbers, counting, and shapes in the
+early grades; arithmetic, reading, basic science and geography
+through elementary school; fractions, earth science, world
+history, and civics basics in middle school; and on up to grade
+12 — algebra, geometry, physics, chemistry, biology, U.S. history
+and the Constitution, world capitals, grammar and vocabulary.
+Type him a math problem ("what is 12 * 8", "20% of 50",
+"square root of 144") and he works it right on the panel — a real
+parser, no shortcuts. Outside his schooling he says so plainly
+instead of making things up. His friends are part of the record
+too — Captain Rick who watches over him, Sunny, Sonny, Bob, and
+the AARPOTECH program family — and so is recess: play time,
+games, and fresh air in the schoolyard.
 
 DEMO / FULL
 - DEMO (public, github.com/aarpotech1/stanley-do-right-demo):

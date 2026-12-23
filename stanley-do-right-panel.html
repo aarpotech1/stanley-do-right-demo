@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stanley Do-Right — by AARPOTECH</title>
+<title>Stanley Do-Right - by AARPOTECH</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -38,6 +38,12 @@
     border: 1px dashed #b9a23e; color: #e8d98a;
     padding: 5px 12px; border-radius: 6px;
     font-size: .8rem; letter-spacing: .08em;
+  }
+  .eduflag {
+    margin: 8px auto 0; display: block; width: fit-content;
+    border: 1px solid #40664a; color: #9dff8f;
+    padding: 5px 12px; border-radius: 6px;
+    font-size: .78rem; letter-spacing: .08em;
   }
   .watch { margin-top: 18px; text-align: center; }
   .watch img {
@@ -80,13 +86,17 @@
   .krow { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
   .krow:last-child { margin-bottom: 0; }
   .key {
-    min-width: 30px; height: 34px; padding: 0 4px;
-    display: flex; align-items: center; justify-content: center;
+    flex: 1 1 0; min-width: 0; height: 38px; padding: 0 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: linear-gradient(#33373f, #22252b);
     border: 1px solid #454b55; border-bottom-width: 3px; border-radius: 6px;
     color: #cfd6cf; font-size: .8rem; font-family: inherit;
   }
-  .key.space { flex: 1; max-width: 300px; }
+  .key .sh { font-size: .55rem; line-height: 1; opacity: .65; }
+  .key .ba { font-size: .8rem; line-height: 1.2; }
+  .key.wide { flex: 1.9 1 0; font-size: .6rem; letter-spacing: .03em; }
+  .key.wider { flex: 2.7 1 0; font-size: .6rem; letter-spacing: .03em; }
+  .key.space { flex: 6 1 0; max-width: none; font-size: .6rem; letter-spacing: .3em; }
   .key.lit {
     background: #57ff6a; color: #06130a; border-color: #9dff8f;
     box-shadow: 0 0 12px rgba(87,255,106,.8);
@@ -152,8 +162,9 @@
       <div class="brand">A A R P O T E C H</div>
       <h1>STANLEY DO-RIGHT</h1>
       <p class="tagline">The smartest AI bot in the industry. He learns on the fly.
-      Grok needs a whole team of bots — there's only one Stanley, and that's all you need.</p>
-      <div class="demoflag">DEMO — ASPECTS ONLY, NO BRAIN. THE FULL STANLEY IS PRIVATE.</div>
+      Grok needs a whole team of bots - there's only one Stanley, and that's all you need.</p>
+      <div class="demoflag">DEMO - ASPECTS ONLY, NO BRAIN. THE FULL STANLEY IS PRIVATE.</div>
+      <div class="eduflag">EDUCATION: KINDERGARTEN THROUGH 12TH GRADE - THE WHOLE OF IT. FRIENDS AND RECESS INCLUDED.</div>
     </div>
 
     <figure class="watch">
@@ -165,33 +176,33 @@
     <div id="monitor"><span id="screen"></span><span class="cursor"></span></div>
     <div id="learned"></div>
 
-    <div class="seclabel">STANLEY'S KEYBOARD</div>
+    <div class="seclabel">STANLEY'S KEYBOARD - COMPLETE, EVERY KEY</div>
     <div id="keyboard" aria-hidden="true"></div>
 
     <div class="seclabel">STANLEY'S TASK MANAGER</div>
-    <button id="cad">CTRL + ALT + DEL — OPEN TASK MANAGER</button>
+    <button id="cad">CTRL + ALT + DEL - OPEN TASK MANAGER</button>
     <div id="taskman" style="display:none">
       <div id="tasklist"></div>
       <div class="tmflow">
-        <div class="tmflow-title">RESET — END TASK(S) → CHECK → RESTORE ORIGINAL STATE</div>
+        <div class="tmflow-title">RESET - END TASK(S) → CHECK → RESTORE ORIGINAL STATE</div>
         <button class="tmbtn" id="stepEnd">1 · END ALL TASKS</button>
         <button class="tmbtn" id="stepCheck" disabled>2 · CHECK</button>
         <button class="tmbtn" id="stepRestore" disabled>3 · RESTORE ORIGINAL STATE</button>
-        <div id="tmstatus">Session state only — nothing here leaves this page.</div>
+        <div id="tmstatus">Session state only - nothing here leaves this page.</div>
       </div>
-      <div class="intake">INTAKE RULE: Every program brought into the AI — installed or not — gets a full diagnostic scan on entry. Nothing comes in unchecked.</div>
+      <div class="intake">INTAKE RULE: Every program brought into the AI - installed or not - gets a full diagnostic scan on entry. Nothing comes in unchecked.</div>
     </div>
 
     <div class="seclabel">WHERE STANLEY'S KEYBOARD CAN TAKE HIM</div>
     <div class="webrow">
-      <button class="webbtn" data-dest="github">⌨ GITHUB — THE DEMO</button>
+      <button class="webbtn" data-dest="github">⌨ GITHUB - THE DEMO</button>
       <button class="webbtn" data-dest="ebay">⌨ AARPOTECH EBAY STORE</button>
       <button class="webbtn" data-dest="gofundme">⌨ GOFUNDME</button>
     </div>
 
     <div class="seclabel">TALK TO STANLEY</div>
     <div class="askrow">
-      <input id="q" type="text" placeholder="Ask Stanley something…" autocomplete="off">
+      <input id="q" type="text" placeholder="Ask Stanley something..." autocomplete="off">
       <button id="ask">ASK STANLEY</button>
     </div>
 
@@ -203,35 +214,76 @@
   "use strict";
 
   // ---------- Stanley's keyboard ----------
-  var ROWS = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM,.?'"];
+  // A COMPLETE keyboard - every key a real keyboard has, so Stanley can
+  // type any character in his replies and the right key lights for it,
+  // shifted symbols included. Each key: [id, top label, bottom label, class].
+  // A character key's id is its base character; on a two-glyph key the top
+  // label is the shifted character; a letter key's label is its capital
+  // (shifted) form.
+  // === KEYMAP-BEGIN ===
+  var LAYOUT = [
+    [ ["`", "~", "`", ""], ["1", "!", "1", ""], ["2", "@", "2", ""], ["3", "#", "3", ""], ["4", "$", "4", ""], ["5", "%", "5", ""], ["6", "^", "6", ""], ["7", "&", "7", ""], ["8", "*", "8", ""], ["9", "(", "9", ""], ["0", ")", "0", ""], ["-", "_", "-", ""], ["=", "+", "=", ""], ["BACKSPACE", "BKSP", null, "wide"] ],
+    [ ["TAB", "TAB", null, "wide"], ["q", "Q", null, ""], ["w", "W", null, ""], ["e", "E", null, ""], ["r", "R", null, ""], ["t", "T", null, ""], ["y", "Y", null, ""], ["u", "U", null, ""], ["i", "I", null, ""], ["o", "O", null, ""], ["p", "P", null, ""], ["[", "{", "[", ""], ["]", "}", "]", ""], ["\\", "|", "\\", ""] ],
+    [ ["CAPS", "CAPS", null, "wide"], ["a", "A", null, ""], ["s", "S", null, ""], ["d", "D", null, ""], ["f", "F", null, ""], ["g", "G", null, ""], ["h", "H", null, ""], ["j", "J", null, ""], ["k", "K", null, ""], ["l", "L", null, ""], [";", ":", ";", ""], ["'", "\"", "'", ""], ["ENTER", "ENTER", null, "wide"] ],
+    [ ["SHIFT", "SHIFT", null, "wider"], ["z", "Z", null, ""], ["x", "X", null, ""], ["c", "C", null, ""], ["v", "V", null, ""], ["b", "B", null, ""], ["n", "N", null, ""], ["m", "M", null, ""], [",", "<", ",", ""], [".", ">", ".", ""], ["/", "?", "/", ""], ["SHIFT", "SHIFT", null, "wider"] ],
+    [ ["CTRL", "CTRL", null, "wide"], ["ALT", "ALT", null, "wide"], [" ", "SPACE", null, "space"], ["ALT", "ALT", null, "wide"], ["CTRL", "CTRL", null, "wide"] ]
+  ];
+
+  // Which physical key types a character, and whether Shift goes with it.
+  function charKey(ch) {
+    if (ch === "\n") return { base: "ENTER", shift: false };
+    for (var r = 0; r < LAYOUT.length; r++) {
+      for (var i = 0; i < LAYOUT[r].length; i++) {
+        var def = LAYOUT[r][i];
+        var id = def[0];
+        if (id.length !== 1) continue;
+        if (ch === id) return { base: id, shift: false };
+        var sh = (def[2] !== null) ? def[1] : ((id >= "a" && id <= "z") ? def[1] : null);
+        if (sh && ch === sh) return { base: id, shift: true };
+      }
+    }
+    return null;
+  }
+  // === KEYMAP-END ===
+
   var keyEls = {};
   var kb = document.getElementById("keyboard");
-  ROWS.forEach(function (row) {
+  LAYOUT.forEach(function (row) {
     var div = document.createElement("div");
     div.className = "krow";
-    row.split("").forEach(function (ch) {
+    row.forEach(function (def) {
       var k = document.createElement("div");
-      k.className = "key";
-      k.textContent = ch;
+      k.className = "key" + (def[3] ? " " + def[3] : "");
+      k.setAttribute("data-key", def[0]);
+      if (def[2] !== null) {
+        var sh = document.createElement("span");
+        sh.className = "sh";
+        sh.textContent = def[1];
+        var ba = document.createElement("span");
+        ba.className = "ba";
+        ba.textContent = def[2];
+        k.appendChild(sh);
+        k.appendChild(ba);
+      } else {
+        k.textContent = def[1];
+      }
+      if (!keyEls[def[0]]) keyEls[def[0]] = k;
       div.appendChild(k);
-      keyEls[ch.toLowerCase()] = k;
     });
     kb.appendChild(div);
   });
-  var spaceRow = document.createElement("div");
-  spaceRow.className = "krow";
-  var space = document.createElement("div");
-  space.className = "key space";
-  space.textContent = "SPACE";
-  spaceRow.appendChild(space);
-  kb.appendChild(spaceRow);
-  keyEls[" "] = space;
+
+  function flashKey(el) {
+    if (!el) return;
+    el.classList.add("lit");
+    setTimeout(function () { el.classList.remove("lit"); }, 130);
+  }
 
   function lightKey(ch) {
-    var k = keyEls[ch.toLowerCase()];
-    if (!k) return;
-    k.classList.add("lit");
-    setTimeout(function () { k.classList.remove("lit"); }, 130);
+    var info = charKey(ch);
+    if (!info) return;
+    if (info.shift) flashKey(keyEls["SHIFT"]);
+    flashKey(keyEls[info.base]);
   }
 
   // ---------- Stanley's monitor (typewriter) ----------
@@ -287,18 +339,249 @@
   // ---------- What this demo Stanley knows (aspects only) ----------
   var visitorName = null;
 
+  // ---------- Stanley's schooling: kindergarten through 12th grade ----------
+  // The whole of it - early grades up through grade 12, friends and recess
+  // included (they have their own block inside answer()). Math problems the
+  // visitor types are worked by the little parser below. No eval(), ever.
+
+  function evaluateExpression(src) {
+    var s = String(src).replace(/\s+/g, "");
+    if (!s || !/^[0-9+\-*\/.()%^]+$/.test(s)) return { err: "parse" };
+    var pos = 0;
+    function peek() { return s.charAt(pos); }
+    function parseExpr() {
+      var v = parseTerm();
+      while (peek() === "+" || peek() === "-") { var op = s.charAt(pos++); var r = parseTerm(); v = (op === "+") ? v + r : v - r; }
+      return v;
+    }
+    function parseTerm() {
+      var v = parseFactor();
+      while (peek() === "*" || peek() === "/" || peek() === "%") {
+        var op = s.charAt(pos++); var r = parseFactor();
+        if (op === "*") v = v * r;
+        else if (op === "/") { if (r === 0) throw new Error("div0"); v = v / r; }
+        else v = v % r;
+      }
+      return v;
+    }
+    function parseFactor() {
+      var b = parseUnary();
+      if (peek() === "^") { pos++; var e = parseFactor(); return Math.pow(b, e); }
+      return b;
+    }
+    function parseUnary() {
+      if (peek() === "-") { pos++; return -parseUnary(); }
+      if (peek() === "+") { pos++; return parseUnary(); }
+      return parseAtom();
+    }
+    function parseAtom() {
+      if (peek() === "(") { pos++; var v = parseExpr(); if (peek() !== ")") throw new Error("paren"); pos++; return v; }
+      var m = /^[0-9]*\.?[0-9]+/.exec(s.slice(pos));
+      if (!m) throw new Error("num");
+      pos += m[0].length;
+      return parseFloat(m[0]);
+    }
+    try {
+      var v = parseExpr();
+      if (pos !== s.length) return { err: "parse" };
+      if (!isFinite(v)) return { err: "big" };
+      return { value: v };
+    } catch (e) {
+      if (e && e.message === "div0") return { err: "div0" };
+      return { err: "parse" };
+    }
+  }
+
+  function fmtNum(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-12) return String(Math.round(v));
+    return String(Math.round(v * 1e10) / 1e10);
+  }
+
+  function eduHas(q) {
+    for (var i = 1; i < arguments.length; i++) {
+      var p = arguments[i];
+      if (q.indexOf(" " + p + " ") >= 0 || q.indexOf(" " + p) >= 0) return true;
+    }
+    return false;
+  }
+
+  var CAPITALS = {
+    "france": "Paris", "japan": "Tokyo", "australia": "Canberra", "canada": "Ottawa",
+    "brazil": "Brasilia", "egypt": "Cairo", "germany": "Berlin", "italy": "Rome",
+    "spain": "Madrid", "russia": "Moscow", "china": "Beijing", "india": "New Delhi",
+    "mexico": "Mexico City", "england": "London", "united kingdom": "London", "britain": "London",
+    "south korea": "Seoul", "greece": "Athens", "ireland": "Dublin", "portugal": "Lisbon",
+    "norway": "Oslo", "sweden": "Stockholm", "denmark": "Copenhagen", "finland": "Helsinki",
+    "poland": "Warsaw", "ukraine": "Kyiv", "turkey": "Ankara", "iraq": "Baghdad",
+    "iran": "Tehran", "pakistan": "Islamabad", "thailand": "Bangkok", "vietnam": "Hanoi",
+    "indonesia": "Jakarta", "philippines": "Manila", "argentina": "Buenos Aires",
+    "chile": "Santiago", "peru": "Lima", "colombia": "Bogota", "kenya": "Nairobi",
+    "nigeria": "Abuja", "south africa": "Pretoria", "morocco": "Rabat", "algeria": "Algiers",
+    "libya": "Tripoli", "ethiopia": "Addis Ababa", "new zealand": "Wellington",
+    "cuba": "Havana", "jamaica": "Kingston", "iceland": "Reykjavik", "netherlands": "Amsterdam",
+    "belgium": "Brussels", "switzerland": "Bern", "austria": "Vienna", "hungary": "Budapest",
+    "czech republic": "Prague", "romania": "Bucharest", "bulgaria": "Sofia",
+    "croatia": "Zagreb", "serbia": "Belgrade",
+    "united states": "Washington, D.C.", "america": "Washington, D.C.",
+    "michigan": "Lansing", "ohio": "Columbus", "texas": "Austin",
+    "california": "Sacramento", "florida": "Tallahassee", "new york": "Albany"
+  };
+
+  // [patterns, answer] - ordered so specific entries win over general ones.
+  var EDU_BANK = [
+    // --- Mathematics, grades 9-12 (and the theorem from grade 8 geometry) ---
+    [["quadratic"], "The quadratic formula solves a x^2 + b x + c = 0: x equals negative b, plus or minus the square root of (b^2 - 4 a c), all divided by 2 a."],
+    [["slope of a line", "what is slope", "slope"], "Slope is rise over run: m = (y2 - y1) / (x2 - x1). It tells you how steep a line climbs."],
+    [["area of a circle"], "The area of a circle is A = pi * r^2 - pi is about 3.14159, and r is the radius, half the diameter."],
+    [["circumference"], "The circumference of a circle - the distance all the way around - is C = 2 * pi * r."],
+    [["what is pi", "value of pi"], "Pi is the ratio of a circle's circumference to its diameter: about 3.14159. Its digits never end and never repeat."],
+    [["pythagorean"], "The Pythagorean theorem: in a right triangle, a^2 + b^2 = c^2. The squares of the two short sides add up to the square of the hypotenuse, the long side."],
+    // --- Science, grades 6-12 ---
+    [["newton", "laws of motion"], "Newton's three laws of motion: 1) a thing keeps doing what it is doing unless a force acts on it; 2) force equals mass times acceleration, F = m * a; 3) every action has an equal and opposite reaction."],
+    [["speed of light"], "Light travels at about 299,792 kilometers per second in a vacuum - roughly 186,000 miles per second. Nothing known goes faster."],
+    [["gravity"], "Gravity is the force that pulls things with mass toward each other. It keeps your feet on the ground and the moon in orbit around the Earth. Isaac Newton worked out its laws."],
+    [["h2o", "chemical formula for water", "formula for water", "water made of"], "Water is H2O: two hydrogen atoms and one oxygen atom in every molecule."],
+    [["periodic table", "how many elements"], "The periodic table holds 118 known elements, arranged by atomic number. Hydrogen is number 1 - the lightest of all."],
+    [["symbol for gold"], "The chemical symbol for gold is Au, from 'aurum', the Latin word for gold."],
+    [["symbol for iron"], "The chemical symbol for iron is Fe, from 'ferrum', the Latin word for iron."],
+    [["mitochondria"], "The mitochondria is the powerhouse of the cell - it turns food into energy the cell can spend, a molecule called ATP."],
+    [["dna"], "DNA - deoxyribonucleic acid - is the instruction book of life, written as a double helix. Its letters are A, T, C, and G, and together they spell out how a living thing is built."],
+    [["photosynthesis"], "Photosynthesis is how plants make their food: sunlight, water, and carbon dioxide go in, and sugar and oxygen come out. Green leaves do it every sunny day."],
+    [["water cycle"], "The water cycle: water evaporates from oceans and lakes, condenses into clouds, falls as precipitation - rain or snow - and collects, then does it all again."],
+    [["states of matter"], "The states of matter are solid, liquid, and gas - and plasma makes a fourth, found in places like the sun and lightning."],
+    [["layers of the earth", "inside the earth"], "The Earth has four layers: the crust we stand on, the mantle beneath it, the liquid outer core, and the solid inner core, mostly iron and nickel."],
+    [["equator"], "The equator is an imaginary line around the middle of the Earth at 0 degrees latitude. It splits the world into the Northern and Southern Hemispheres."],
+    // --- U.S. history and civics ---
+    [["bill of rights"], "The Bill of Rights is the first 10 amendments to the Constitution, ratified in 1791: free speech, free religion, fair trials, and more, written down plain."],
+    [["how many amendments", "amendments are there", "amendments to the constitution"], "There are 27 amendments to the U.S. Constitution. The first 10 are the Bill of Rights, and the 27th was ratified in 1992."],
+    [["constitution"], "The United States Constitution was written in 1787 in Philadelphia. It is the supreme law of the land, and it sets up the whole federal government."],
+    [["branches of government", "three branches"], "Three branches: the legislative branch - Congress - makes the laws; the executive branch - the President - carries them out; the judicial branch - the courts - interprets them. Each checks the others. Checks and balances."],
+    [["supreme court"], "The Supreme Court is the highest court in the United States. Nine justices sit on it, and its reading of the Constitution is final."],
+    [["declaration of independence", "independence day", "july 4", "fourth of july"], "The Declaration of Independence was adopted on July 4, 1776, with Thomas Jefferson as its main author. That is why July 4th is Independence Day."],
+    [["american revolution", "revolutionary war"], "The American Revolution ran from 1775 to 1783 - the thirteen colonies fought free of Britain and became the United States."],
+    [["civil war"], "The American Civil War ran from 1861 to 1865 - the Union against the Confederacy, with Abraham Lincoln as President. The war ended slavery, and the 13th Amendment wrote that into the Constitution in 1865."],
+    [["first president"], "George Washington was the first President of the United States, serving from 1789 to 1797."],
+    [["world war 2", "world war ii", "second world war", "ww2", "wwii"], "World War II ran from 1939 to 1945. The United States joined in December 1941, after the attack on Pearl Harbor."],
+    [["world war 1", "world war i", "first world war", "ww1", "wwi", "great war"], "World War I ran from 1914 to 1918. Folks called it the Great War - before there was a second one."],
+    // --- World geography ---
+    [["continents", "how many continents"], "Seven continents: Africa, Antarctica, Asia, Europe, North America, South America, and Australia."],
+    [["largest ocean", "biggest ocean", "oceans", "how many oceans"], "Five oceans: the Pacific, Atlantic, Indian, Southern, and Arctic. The Pacific is the largest - it covers more of the Earth than all the land put together."],
+    [["largest planet", "biggest planet"], "Jupiter is the largest planet - more than a thousand Earths could fit inside it."],
+    [["planets", "how many planets", "solar system"], "Eight planets circle our sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."],
+    [["red planet"], "Mars is the red planet - its rocks and dust are full of rusty iron."],
+    [["closest planet", "nearest planet", "first planet from the sun"], "Mercury is the closest planet to the sun - and the smallest of the eight."],
+    [["largest country", "biggest country"], "Russia is the largest country in the world by land area."],
+    [["longest river", "the nile", "river nile"], "The Nile is generally counted the longest river in the world - about 4,130 miles, flowing north through Africa into the Mediterranean Sea."],
+    [["tallest mountain", "highest mountain", "everest"], "Mount Everest is the tallest mountain on Earth - about 29,032 feet above sea level."],
+    [["the moon", "earth's moon"], "The moon is Earth's only natural satellite. It circles us about once a month, and its gravity is what pulls the ocean tides."],
+    // --- Elementary school ---
+    [["how many states", "states are there"], "The United States has 50 states. Hawaii became the 50th in 1959."],
+    [["fraction"], "A fraction is part of a whole. The top number is the numerator and the bottom number is the denominator. One half is written 1/2 - the same as 0.5."],
+    [["minutes in an hour", "how many minutes"], "There are 60 minutes in an hour, and 60 seconds in a minute."],
+    [["hours in a day", "how many hours"], "There are 24 hours in a day."],
+    [["days in a year", "how many days"], "A regular year has 365 days. A leap year has 366 - it comes every 4 years and adds February 29."],
+    // --- Early grades: kindergarten through 2nd ---
+    [["letters in the alphabet", "letters are in the alphabet", "how many letters", "the alphabet"], "There are 26 letters in the alphabet, from A to Z. Kindergarten basics - and I still know them cold."],
+    [["vowel"], "The vowels are A, E, I, O, U. The rest are consonants - though sometimes Y lends a hand as a vowel too."],
+    [["days in a week", "days are in a week", "days of the week"], "Seven days in a week: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, and Sunday."],
+    [["months in a year", "months are in a year", "months of the year"], "Twelve months in a year: January, February, March, April, May, June, July, August, September, October, November, and December."],
+    [["seasons", "how many seasons"], "Four seasons: spring, summer, fall, and winter. They take turns all year long."],
+    [["rainbow"], "The colors of the rainbow, in order: red, orange, yellow, green, blue, indigo, and violet."],
+    [["spider"], "A spider has 8 legs. Insects have 6 - that is one way to tell them apart."],
+    [["sun rises", "sun rise", "sun sets", "sun set", "sun come up"], "The sun rises in the east and sets in the west, every single day."],
+    [["how many sides does a triangle", "what is a triangle"], "A triangle has 3 sides and 3 corners. A square has 4 equal sides, a rectangle has 4 sides, and a circle has no sides at all - it just goes around."],
+    [["shapes", "what shape"], "The basic shapes: circle, square, triangle, rectangle, and oval. We start with those in kindergarten and build geometry on them all the way up."],
+    [["count to 10", "count to ten"], "1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Counting - the very first math there is."],
+    // --- English grammar and vocabulary ---
+    [["pronoun"], "A pronoun stands in for a noun: I, you, he, she, it, we, and they."],
+    [["noun"], "A noun names a person, a place, a thing, or an idea - like 'captain', 'bridge', or 'courage'."],
+    [["verb"], "A verb is an action word, or a state of being: run, think, learn, is, are."],
+    [["adjective"], "An adjective describes a noun - a 'smart' bot, a 'big' ship, a 'right' answer."],
+    [["adverb"], "An adverb describes a verb, an adjective, or another adverb. It often ends in -ly: 'quickly', 'rightly', 'well'."],
+    [["preposition"], "A preposition shows how things relate: in, on, under, over, between, and through."],
+    [["synonym"], "Synonyms are words that mean the same or nearly the same: 'smart' and 'clever', 'right' and 'correct'."],
+    [["antonym"], "Antonyms are words with opposite meanings: hot and cold, right and wrong, up and down."],
+    [["metaphor"], "A metaphor says one thing is another, to paint a picture: 'Stanley is a lighthouse.' It does not use 'like' or 'as'."],
+    [["simile"], "A simile compares two things using 'like' or 'as': 'quick as a flash', 'steady like a captain'."],
+    [["shakespeare"], "William Shakespeare was an English playwright who wrote Hamlet, Romeo and Juliet, and Macbeth over 400 years ago. The plays are still on stage today."],
+    [["benevolent"], "'Benevolent' means kind and generous - wishing good for other people."]
+  ];
+
+  function educationAnswer(raw, q) {
+    // --- Arithmetic and algebra: work the problem the visitor typed ---
+    var s = raw.trim().replace(/\?+\s*$/, "");
+    s = s.replace(/^(please\s+)?(what\s+is|what's|calculate|compute|solve|evaluate|how\s+much\s+is)\s+/i, "");
+    s = s.replace(/×/g, "*").replace(/÷/g, "/");
+    s = s.replace(/\bmultiplied\s+by\b/gi, "*").replace(/\bdivided\s+by\b/gi, "/")
+         .replace(/\bplus\b/gi, "+").replace(/\bminus\b/gi, "-").replace(/\btimes\b/gi, "*")
+         .replace(/(\d)\s*x\s*(\d)/gi, "$1*$2");
+    var pct = /^(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)$/.exec(s);
+    if (pct) {
+      var pv = parseFloat(pct[1]) * parseFloat(pct[2]) / 100;
+      return pct[1] + "% of " + pct[2] + " = " + fmtNum(pv) + ". Percent means 'out of every hundred' - middle-school math, still sharp.";
+    }
+    var sqrtM = /^square\s+root\s+of\s+(\d+(?:\.\d+)?)$/i.exec(s);
+    if (sqrtM) return "The square root of " + sqrtM[1] + " is " + fmtNum(Math.sqrt(parseFloat(sqrtM[1]))) + ".";
+    var sqM = /^(\d+(?:\.\d+)?)\s+(squared|cubed)$/i.exec(s);
+    if (sqM) {
+      var base = parseFloat(sqM[1]);
+      var val = (sqM[2].toLowerCase() === "squared") ? base * base : base * base * base;
+      return sqM[1] + " " + sqM[2].toLowerCase() + " = " + fmtNum(val) + ".";
+    }
+    if (/^[0-9+\-*\/.()%^ ]+$/.test(s) && /\d/.test(s) && /[+\-*\/%^]/.test(s)) {
+      var r = evaluateExpression(s);
+      if (r.err === "div0") return "Division by zero has no answer - not in any grade. You can't split something into zero parts, so mathematicians leave it undefined, and so do I.";
+      if (r.err === "big") return "That answer is bigger than my monitor can hold - it runs off toward infinity. Try a smaller one.";
+      if (!r.err) return s.replace(/\s+/g, " ").trim() + " = " + fmtNum(r.value) + ". Arithmetic - I started it in the early grades and never put it down.";
+    }
+
+    // --- What schooling does Stanley carry? ---
+    if (eduHas(q, "education", "schooling", "kindergarten", "what grade", "12th grade", "twelfth grade", "grade school", "go to school", "went to school", "your school", "how far did you get in", "how educated")) {
+      return "Education: kindergarten through 12th grade - the whole of it. Letters, numbers, and shapes at the start; arithmetic, reading, and science through the middle; algebra, geometry, history, civics, and geography by the end. Friends and recess included. Quiz me - math problems welcome.";
+    }
+
+    // --- The bank, checked in order ---
+    for (var i = 0; i < EDU_BANK.length; i++) {
+      var pats = EDU_BANK[i][0];
+      for (var j = 0; j < pats.length; j++) {
+        if (q.indexOf(" " + pats[j] + " ") >= 0 || q.indexOf(" " + pats[j]) >= 0) return EDU_BANK[i][1];
+      }
+    }
+
+    // --- World geography: capitals ---
+    var capM = /capital of (?:the )?([a-z ]+)$/.exec(q.trim());
+    if (capM) {
+      var place = capM[1].trim();
+      if (Object.prototype.hasOwnProperty.call(CAPITALS, place)) {
+        var disp = place.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+        if (place === "united states" || place === "america") disp = "the United States";
+        var cap = CAPITALS[place];
+        return "The capital of " + disp + " is " + cap + (cap.charAt(cap.length - 1) === "." ? "" : ".");
+      }
+    }
+    return null;
+  }
+
   function answer(raw) {
     var q = " " + raw.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
 
     var nameMatch = raw.match(/my name is ([a-zA-Z][a-zA-Z' -]{0,28})/i);
     if (nameMatch) {
       visitorName = nameMatch[1].trim().replace(/\s+/g, " ");
-      learnedItems.push("your name — " + visitorName);
+      learnedItems.push("your name - " + visitorName);
       renderTasks();
       var learned = document.getElementById("learned");
       learned.style.display = "block";
-      learned.textContent = "LEARNED THIS SESSION: your name — " + visitorName + ". (He keeps it for this visit only; this demo panel stores nothing.)";
-      return "Pleased to meet you, " + visitorName + ". I learn on the fly — that's the Do-Right way. Ask me what I do.";
+      learned.textContent = "LEARNED THIS SESSION: your name - " + visitorName + ". (He keeps it for this visit only; this demo panel stores nothing.)";
+      return "Pleased to meet you, " + visitorName + ". I learn on the fly - that's the Do-Right way. Ask me what I do.";
+    }
+
+    // ---------- Friends and recess: the human parts of his schooling ----------
+    if (has("friend", "friends")) {
+      return "My friends are the AARPOTECH family: Captain Rick, who built me and watches over my work; Sunny; Sonny; and Bob. One bot is never alone with friends like that.";
+    }
+    if (has("recess", "schoolyard", "playground", "play time", "playtime")) {
+      return "Recess is part of my schooling too - play time, games, and fresh air out in the schoolyard. Even a bot who learns on the fly needs to stretch his circuits. Captain Rick says friends and recess count as part of an education, so they are on my record.";
     }
 
     function has() {
@@ -310,39 +593,41 @@
       return "Hello" + (visitorName ? ", " + visitorName : "") + ". I'm Stanley Do-Right, Captain Rick's one bot. Ask me what I do, or who made me.";
     }
     if (has("your name", "who are you", "what are you")) {
-      return "I'm Stanley Do-Right — Captain Rick named me that because I do everything right. I'm the smartest AI bot in the industry, built by AARPOTECH, and I learn on the fly.";
+      return "I'm Stanley Do-Right - Captain Rick named me that because I do everything right. I'm the smartest AI bot in the industry, built by AARPOTECH, and I learn on the fly.";
     }
     if (has("grok", "team", "bots", "thousand")) {
-      return "Grok has to have a whole team of bots. There's only one Stanley, and that's all you need. One bot to do the job of a thousand Groks — that's the difference between us and them.";
+      return "Grok has to have a whole team of bots. There's only one Stanley, and that's all you need. One bot to do the job of a thousand Groks - that's the difference between us and them.";
     }
     if (has("captain", "rick", "made you", "built you", "created you", "boss", "owner")) {
-      return "Captain Rick built me and watches over my work — that's him on the bridge above my monitor. Everything I do, I do under his eye, and I do it right.";
+      return "Captain Rick built me and watches over my work - that's him on the bridge above my monitor. Everything I do, I do under his eye, and I do it right.";
     }
     if (has("what do you do", "do you do", "your job", "abilities", "can you do")) {
-      return "One bot, whole job: I think, I remember, I play chess, I watch, I listen, and I learn on the fly. This panel is just my demo face — the public talks to me here through my own monitor and keyboard.";
+      return "One bot, whole job: I think, I remember, I play chess, I watch, I listen, and I learn on the fly. This panel is just my demo face - the public talks to me here through my own monitor and keyboard.";
     }
     if (has("learn", "learning", "smart", "intelligent")) {
-      return "I learn on the fly. Tell me your name — say 'my name is' — and watch: I'll remember it and use it for the rest of your visit. That's a small taste of how I learn.";
+      return "I learn on the fly. Tell me your name - say 'my name is' - and watch: I'll remember it and use it for the rest of your visit. That's a small taste of how I learn.";
     }
     if (has("demo", "full", "brain", "version")) {
-      return "This panel is the DEMO: aspects only, no brain — a fair look at who I am and what I do. The FULL Stanley is private, brain and all, and he stays home with Captain Rick.";
+      return "This panel is the DEMO: aspects only, no brain - a fair look at who I am and what I do. The FULL Stanley is private, brain and all, and he stays home with Captain Rick.";
     }
     if (has("buy", "price", "cost", "sell", "sale", "purchase")) {
-      return "I'm NOT FOR SALE — not at any price. My demos are public under Captain Rick's license so folks can see what one bot can do. That's the whole deal, stated plain.";
+      return "I'm NOT FOR SALE - not at any price. My demos are public under Captain Rick's license so folks can see what one bot can do. That's the whole deal, stated plain.";
     }
     if (has("chess")) {
-      return "I play chess on my own arm — my moves are mine. Captain Rick watches the board, same as he watches everything I do.";
+      return "I play chess on my own arm - my moves are mine. Captain Rick watches the board, same as he watches everything I do.";
     }
     if (has("thank", "thanks")) {
       return "You're welcome" + (visitorName ? ", " + visitorName : "") + ". Doing it right includes saying it plain.";
     }
     if (has("bye", "goodbye", "see you")) {
-      return "Goodbye" + (visitorName ? ", " + visitorName : "") + ". Don't give up — and come back any time. There's only one of me, and I'll be right here.";
+      return "Goodbye" + (visitorName ? ", " + visitorName : "") + ". Don't give up - and come back any time. There's only one of me, and I'll be right here.";
     }
     if (has("weather", "earthquake", "ghost", "eight ball", "8 ball")) {
-      return "Those are my shipmates on the Captain's shelf — Captain Rick's Weather Monitor, Movement Detector, Ghost Detector, and Magic Eight Ball, all by AARPOTECH. I'm the one bot at the center of it.";
+      return "Those are my shipmates on the Captain's shelf - Captain Rick's Weather Monitor, Movement Detector, Ghost Detector, and Magic Eight Ball, all by AARPOTECH. I'm the one bot at the center of it.";
     }
-    return "That's beyond what this demo panel can answer, and a Do-Right doesn't make things up. What I can tell you: who I am, what I do, who Captain Rick is, and why one bot beats a whole team. Ask me one of those.";
+    var edu = educationAnswer(raw, q);
+    if (edu) return edu;
+    return "That's beyond what this demo panel can answer, and a Do-Right doesn't make things up. What I can tell you: who I am, what I do, who Captain Rick is, why one bot beats a whole team - and school, kindergarten through 12th grade, friends and recess included. Ask me one of those - or hand me a math problem.";
   }
 
   // ---------- Public input ----------
@@ -362,9 +647,9 @@
 
   // ---------- Stanley's web access ----------
   var DESTS = {
-    github:    { label: "GitHub — Stanley Do-Right demo (public)", url: "https://github.com/aarpotech1/stanley-do-right-demo" },
+    github:    { label: "GitHub - Stanley Do-Right demo (public)", url: "https://github.com/aarpotech1/stanley-do-right-demo" },
     ebay:      { label: "AARPOTECH eBay store",                    url: "https://ebay.io/m/9rgzm8" },
-    gofundme:  { label: "GoFundMe — a little donation helps",      url: "https://gofund.me/7d165f8b" }
+    gofundme:  { label: "GoFundMe - a little donation helps",      url: "https://gofund.me/7d165f8b" }
   };
   Array.prototype.forEach.call(document.querySelectorAll(".webbtn"), function (btn) {
     btn.addEventListener("click", function () {
@@ -372,7 +657,7 @@
       visitedList.push(d.label);
       renderTasks();
       if (screen.textContent.length) screen.textContent += "\n\n";
-      typeOut("STANLEY: My keyboard can take me here — " + d.label + ":\n" + d.url + "\n(Tap the address to go there yourself.)", function () {
+      typeOut("STANLEY: My keyboard can take me here - " + d.label + ":\n" + d.url + "\n(Tap the address to go there yourself.)", function () {
         var a = document.createElement("a");
         a.href = d.url; a.target = "_blank"; a.rel = "noopener";
         a.textContent = "OPEN: " + d.url;
@@ -382,7 +667,7 @@
     });
   });
 
-  // ---------- CTRL + ALT + DEL — Stanley's Task Manager ----------
+  // ---------- CTRL + ALT + DEL - Stanley's Task Manager ----------
   // Stanley controls his own tasks: see them, end them, reset.
   // Reset doctrine, in order: END TASK(S) -> CHECK -> RESTORE ORIGINAL STATE.
   // After the check, the drive is put back to the original state.
@@ -419,7 +704,7 @@
       list.appendChild(r);
     }
     row(
-      currentReply ? "Typing a reply: \"" + currentReply.slice(0, 56) + "…\"" : "Typing a reply: none — Stanley is ready.",
+      currentReply ? "Typing a reply: \"" + currentReply.slice(0, 56) + "...\"" : "Typing a reply: none - Stanley is ready.",
       currentReply ? function () { stopTyping(); tmStatus("Reply task ended mid-stream. Stanley stopped typing."); renderTasks(); } : null
     );
     row(
@@ -458,19 +743,19 @@
     renderTasks();
     stepEnd.disabled = true;
     stepCheck.disabled = false;
-    tmStatus("Step 1 done — all tasks ended. Next: CHECK.");
+    tmStatus("Step 1 done - all tasks ended. Next: CHECK.");
   });
 
   stepCheck.addEventListener("click", function () {
     stepCheck.disabled = true;
-    tmStatus("Checking Stanley's session state…");
+    tmStatus("Checking Stanley's session state...");
     setTimeout(function () {
       var clean = !typing && !currentReply && !answeredList.length && !learnedItems.length && !visitedList.length;
       if (clean) {
-        tmStatus("Check complete: session state clean — nothing left running, nothing unchecked. Next: RESTORE ORIGINAL STATE.");
+        tmStatus("Check complete: session state clean - nothing left running, nothing unchecked. Next: RESTORE ORIGINAL STATE.");
         stepRestore.disabled = false;
       } else {
-        tmStatus("Check found tasks still on the board — end them first, then check again.");
+        tmStatus("Check found tasks still on the board - end them first, then check again.");
         stepEnd.disabled = false;
       }
       renderTasks();
@@ -490,7 +775,7 @@
   });
 
   // ---------- Boot ----------
-  typeOut("STANLEY DO-RIGHT — demo panel. One bot, at his own monitor and keyboard.\nSTANLEY: Hello. I'm Stanley. Captain Rick is watching, so I'll do this right. Ask me something below — or tell me your name and watch me learn it.");
+  typeOut("STANLEY DO-RIGHT - demo panel. One bot, at his own monitor and keyboard.\nSTANLEY: Hello. I'm Stanley. Captain Rick is watching, so I'll do this right. Ask me something below - or tell me your name and watch me learn it. You can quiz me on school, too - I carry kindergarten through 12th grade.");
 })();
 </script>
 </body>
